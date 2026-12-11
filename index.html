@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b16">
+<title>JARVIS AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #070b16;
+  color: #eaf6ff;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #17364b;
+}
+
+.logo {
+  color: #40dfff;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
+
+.status {
+  color: #51e6a4;
+  font-size: 12px;
+}
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 25px 16px;
+}
+
+.hero {
+  text-align: center;
+  padding: 25px 10px;
+}
+
+.core {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  margin: 10px auto 25px;
+  border: 2px solid #35dfff;
+  box-shadow: 0 0 25px #087ca9, inset 0 0 25px #087ca9;
+  display: grid;
+  place-items: center;
+  color: #66eaff;
+  font-size: 36px;
+  animation: pulse 3s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 45px #087ca9, inset 0 0 35px #087ca9;
+  }
+}
+
+h1 {
+  color: #53dfff;
+  letter-spacing: 5px;
+}
+
+.subtitle { color: #8aa9bd; }
+
+.chat {
+  background: #0c1424;
+  border: 1px solid #1a3b52;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.chat-title {
+  padding: 16px;
+  border-bottom: 1px solid #1a3b52;
+  color: #55ddff;
+  font-weight: bold;
+}
+
+.messages {
+  height: 360px;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.message {
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin: 10px 0;
+  max-width: 85%;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  background: #123b55;
+  margin-left: auto;
+}
+
+.assistant {
+  background: #172335;
+  border: 1px solid #24435b;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #1a3b52;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: #101e30;
+  color: white;
+  border: 1px solid #28506b;
+  padding: 14px;
+  border-radius: 9px;
+  outline: none;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 15px;
+  background: #087fa8;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.tools button { flex: 1; }
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #638095;
+  font-size: 12px;
+}
+
+@media(max-width: 500px) {
+  .messages { height: 48vh; }
+  .controls { flex-wrap: wrap; }
+  .controls input { flex-basis: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">J.A.R.V.I.S</div>
+  <div class="status" id="status">● CONNECTING</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="core">J</div>
+  <h1>JARVIS ONLINE</h1>
+  <p class="subtitle">Your personal artificial intelligence assistant</p>
+</section>
+
+<section class="chat">
+  <div class="chat-title">JARVIS COMMUNICATION SYSTEM</div>
+
+  <div class="messages" id="messages">
+    <div class="message assistant">
+      Hello. I am JARVIS. How may I assist you today?
+    </div>
+  </div>
+
+  <form class="controls" id="chatForm">
+    <input
+      id="messageInput"
+      type="text"
+      placeholder="Ask JARVIS anything..."
+      autocomplete="off"
+      maxlength="6000"
+      required
+    >
+    <button id="sendButton" type="submit">SEND</button>
+  </form>
+</section>
+
+<section class="tools">
+  <button id="micButton" type="button">🎤 Voice Input</button>
+  <button id="voiceButton" type="button">🔊 Read Last Reply</button>
+  <button id="clearButton" type="button">Clear Chat</button>
+</section>
+
+</main>
+
+<footer>
+  JARVIS AI SYSTEM · ANDROID & PC
+</footer>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("messageInput");
+const form = document.getElementById("chatForm");
+const sendButton = document.getElementById("sendButton");
+const statusText = document.getElementById("status");
+
+let history = [];
+let lastReply = "";
+let busy = false;
+
+function addMessage(text, type) {
+  const element = document.createElement("div");
+  element.className = "message " + type;
+  element.textContent = text;
+  messages.appendChild(element);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function checkServer() {
+  try {
+    const response = await fetch("/api/status");
+    if (!response.ok) throw new Error("Offline");
+
+    const data = await response.json();
+
+    statusText.textContent = data.online
+      ? "● SERVER ONLINE"
+      : "● SERVER OFFLINE";
+
+    statusText.style.color = data.online ? "#51e6a4" : "#ff7777";
+  } catch {
+    statusText.textContent = "● SERVER NOT CONNECTED";
+    statusText.style.color = "#ff7777";
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const message = input.value.trim();
+  if (!message || busy) return;
+
+  addMessage(message, "user");
+  input.value = "";
+
+  busy = true;
+  sendButton.disabled = true;
+  sendButton.textContent = "...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed.");
+    }
+
+    const reply = data.reply || "I couldn't generate a response.";
+
+    addMessage(reply, "assistant");
+    lastReply = reply;
+
+    history.push(
+      { role: "user", content: message },
+      { role: "assistant", content: reply }
+    );
+
+    history = history.slice(-10);
+
+  } catch (error) {
+    addMessage("Connection error: " + error.message, "assistant");
+  } finally {
+    busy = false;
+    sendButton.disabled = false;
+    sendButton.textContent = "SEND";
+    input.focus();
+  }
+});
+
+document.getElementById("voiceButton").addEventListener("click", async () => {
+  if (!lastReply) {
+    alert("Ask JARVIS something first.");
+    return;
+  }
+
+  const button = document.getElementById("voiceButton");
+  button.disabled = true;
+  button.textContent = "Generating voice...";
+
+  try {
+    const response = await fetch("/api/voice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: lastReply })
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || "Voice generation failed.");
+    }
+
+    const audioBlob = await response.blob();
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioUrl);
+
+    audio.onended = () => URL.revokeObjectURL(audioUrl);
+    audio.onerror = () => URL.revokeObjectURL(audioUrl);
+
+    await audio.play();
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "🔊 Read Last Reply";
+  }
+});
+
+document.getElementById("micButton").addEventListener("click", () => {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported by this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  recognition.onresult = (event) => {
+    input.value = event.results[0][0].transcript;
+    input.focus();
+  };
+
+  recognition.onerror = () => {
+    alert("Microphone input failed. Check browser permissions.");
+  };
+
+  recognition.start();
+});
+
+document.getElementById("clearButton").addEventListener("click", () => {
+  history = [];
+  lastReply = "";
+  messages.replaceChildren();
+  addMessage("Chat cleared. How can I help you?", "assistant");
+});
+
+checkServer();
+</script>
+
+</body>
+</html>
