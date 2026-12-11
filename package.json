@@ -1,0 +1,15 @@
+
+{
+  "name": "jarvis-assistant",
+  "version": "1.0.0",
+  "description": "JARVIS AI Assistant",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "openai": "^5.20.0",
+    "dotenv": "^16.4.7"
+  }
+}
