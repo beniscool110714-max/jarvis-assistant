@@ -1,11 +1,13 @@
-
 {
   "name": "jarvis-assistant",
-  "version": "1.0.0",
-  "description": "JARVIS AI Assistant",
-  "main": "server.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "JARVIS AI Personal Assistant",
+  "type": "module",
+  "main": "Server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node Server.js",
+    "dev": "node --watch Server.js"
   },
   "dependencies": {
     "express": "^4.21.2",
