@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070b16">
-<title>JARVIS AI — Personal Assistant</title>
+<title>JARVIS AI — School & Personal Assistant</title>
 
 <style>
 :root {
@@ -31,7 +30,6 @@ body {
     var(--bg);
   color:var(--text);
   font-family:Arial,sans-serif;
-  transition:background .3s,color .3s;
 }
 
 body.light {
@@ -79,11 +77,10 @@ input,textarea {
 
 input:focus,textarea:focus {
   border-color:var(--cyan);
-  box-shadow:0 0 0 2px #42dcff20;
 }
 
 header {
-  height:70px;
+  min-height:70px;
   padding:0 25px;
   display:flex;
   align-items:center;
@@ -170,6 +167,18 @@ header {
   color:var(--cyan);
 }
 
+#schoolModeButton {
+  border:1px solid var(--cyan);
+  background:#087fa822;
+  color:var(--cyan);
+}
+
+#schoolModeButton.school-active {
+  background:#087f45;
+  color:white;
+  border-color:var(--green);
+}
+
 .hero {
   text-align:center;
   padding:22px 10px 28px;
@@ -210,7 +219,9 @@ header {
   50% { box-shadow:0 0 65px #087fa899,inset 0 0 45px #087fa866; }
 }
 
-@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
 
 h1 {
   color:var(--cyan);
@@ -422,6 +433,33 @@ footer {
   border-radius:9px;
   display:none;
   z-index:30;
+  max-width:90%;
+  text-align:center;
+}
+
+.school-tools {
+  display:none;
+  padding:12px;
+  border-top:1px solid var(--border);
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.school-tools.visible { display:flex; }
+
+.school-tools button {
+  flex:1 1 130px;
+  background:#123b55;
+  border-color:var(--cyan);
+  font-size:12px;
+}
+
+.school-label {
+  color:var(--green);
+  font-size:11px;
+  letter-spacing:1px;
+  text-align:center;
+  padding:8px;
 }
 
 @media(max-width:1050px) {
@@ -464,12 +502,12 @@ footer {
 
 <div class="layout">
 
-<!-- LEFT NAVIGATION -->
 <aside class="panel sidebar">
   <div class="section-label">MAIN SYSTEM</div>
 
   <button class="nav-button active" data-page="dashboard">◈ Dashboard</button>
   <button class="nav-button" data-page="chatPage">▤ AI Chat</button>
+  <button class="nav-button" id="schoolModeButton">🎓 School Mode: OFF</button>
   <button class="nav-button" data-page="notesPage">▧ Notes</button>
   <button class="nav-button" data-page="tasksPage">☑ Tasks</button>
   <button class="nav-button" data-page="settingsPage">⚙ Settings</button>
@@ -480,7 +518,6 @@ footer {
   <button class="quick-button" data-command="Explain artificial intelligence simply.">◎ Explain AI</button>
 </aside>
 
-<!-- CENTER -->
 <main>
 
 <section id="dashboard" class="content-panel active panel">
@@ -489,6 +526,7 @@ footer {
     <h1>JARVIS ONLINE</h1>
     <p class="subtitle">PERSONAL ARTIFICIAL INTELLIGENCE SYSTEM</p>
     <p class="subtitle" id="welcomeStatus">Initializing systems...</p>
+    <div id="schoolLabel" class="school-label" hidden>🎓 SCHOOL MODE ACTIVE</div>
   </div>
 
   <div class="chat">
@@ -506,14 +544,21 @@ footer {
 
     <div id="typing" class="typing" hidden>JARVIS is thinking...</div>
 
+    <div id="schoolTools" class="school-tools">
+      <button type="button" data-school="homework">📚 Homework Help</button>
+      <button type="button" data-school="math">➗ Math Helper</button>
+      <button type="button" data-school="science">🧪 Science Help</button>
+      <button type="button" data-school="writing">✍️ Writing Help</button>
+      <button type="button" data-school="quiz">🧠 Practice Quiz</button>
+      <button type="button" data-school="study">📖 Study Guide</button>
+    </div>
+
     <form class="controls" id="chatForm">
-      <input
-        id="messageInput"
+      <input id="messageInput"
         placeholder="Ask JARVIS anything..."
         maxlength="6000"
         autocomplete="off"
-        required
-      >
+        required>
       <button id="sendButton" type="submit">SEND ➤</button>
     </form>
 
@@ -579,7 +624,6 @@ footer {
 
 </main>
 
-<!-- RIGHT SIDEBAR -->
 <aside class="right-column">
 
   <section class="panel widget">
@@ -588,6 +632,7 @@ footer {
     <div class="stat"><span>AI Server</span><span id="serverStat">CHECKING</span></div>
     <div class="stat"><span>OpenAI</span><span id="aiStat">CHECKING</span></div>
     <div class="stat"><span>ElevenLabs</span><span id="voiceStat">CHECKING</span></div>
+    <div class="stat"><span>School Mode</span><span id="schoolStat">OFF</span></div>
   </section>
 
   <section class="panel widget">
@@ -601,16 +646,15 @@ footer {
 
   <section class="panel widget">
     <h3>◉ ASSISTANT INFO</h3>
-    <div class="stat"><span>Version</span><span>2.0</span></div>
+    <div class="stat"><span>Version</span><span>3.0</span></div>
     <div class="stat"><span>Platform</span><span>WEB</span></div>
     <div class="stat"><span>Storage</span><span>LOCAL</span></div>
   </section>
 
 </aside>
-
 </div>
 
-<footer>J.A.R.V.I.S AI · PERSONAL ASSISTANT · ANDROID & PC</footer>
+<footer>J.A.R.V.I.S AI · SCHOOL & PERSONAL ASSISTANT · CHROMEBOOK & PC</footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -646,6 +690,78 @@ function toast(message) {
   }, 2500);
 }
 
+// SCHOOL MODE
+let schoolMode =
+  localStorage.getItem("jarvis_school_mode") === "true";
+
+const schoolPrompts = {
+  homework:
+    "Help me understand my homework. Explain the concepts clearly and guide me through the steps. My question is: ",
+  math:
+    "Act as a patient math tutor. Explain the mathematical reasoning step by step and help me understand the method. My question is: ",
+  science:
+    "Help me understand this science topic using clear explanations and examples. My question is: ",
+  writing:
+    "Help me improve my writing, grammar, organization, and clarity while preserving my own ideas. My request is: ",
+  quiz:
+    "Create a short practice quiz about the topic I give you. Include questions first, then an answer key with explanations. Topic: ",
+  study:
+    "Create a useful study guide with key concepts, definitions, examples, and review questions. Topic: "
+};
+
+function updateSchoolMode() {
+  const button = $("schoolModeButton");
+
+  button.textContent = schoolMode
+    ? "🎓 School Mode: ON"
+    : "🎓 School Mode: OFF";
+
+  button.classList.toggle("school-active", schoolMode);
+
+  $("schoolTools").classList.toggle("visible", schoolMode);
+  $("schoolLabel").hidden = !schoolMode;
+  $("schoolStat").textContent = schoolMode ? "ON" : "OFF";
+
+  $("welcomeStatus").textContent = schoolMode
+    ? "SCHOOL MODE ACTIVE · READY TO LEARN"
+    : "PERSONAL ASSISTANT MODE";
+}
+
+$("schoolModeButton").addEventListener("click", () => {
+  schoolMode = !schoolMode;
+
+  localStorage.setItem(
+    "jarvis_school_mode",
+    String(schoolMode)
+  );
+
+  updateSchoolMode();
+
+  toast(schoolMode
+    ? "School Mode activated!"
+    : "School Mode deactivated!");
+});
+
+document.querySelectorAll("[data-school]").forEach(button => {
+  button.addEventListener("click", () => {
+    const type = button.dataset.school;
+    const prompt = schoolPrompts[type];
+
+    if (!prompt) return;
+
+    showPage("dashboard");
+    input.value = "";
+
+    addMessage(
+      "Help me with " + type + ". What topic or question should we work on?",
+      "user"
+    );
+
+    input.value = prompt;
+    input.focus();
+  });
+});
+
 function addMessage(text, type) {
   const element = document.createElement("div");
   element.className = "message " + type;
@@ -662,7 +778,11 @@ function addMessage(text, type) {
 }
 
 function saveHistory() {
-  localStorage.setItem("jarvis_history", JSON.stringify(history));
+  try {
+    localStorage.setItem("jarvis_history", JSON.stringify(history));
+  } catch {
+    toast("Unable to save chat history.");
+  }
 }
 
 function restoreHistory() {
@@ -676,7 +796,10 @@ function restoreHistory() {
       ["user", "assistant"].includes(item.role) &&
       typeof item.content === "string"
     ) {
-      addMessage(item.content, item.role === "user" ? "user" : "assistant");
+      addMessage(
+        item.content,
+        item.role === "user" ? "user" : "assistant"
+      );
     }
   });
 
@@ -706,10 +829,12 @@ async function checkServer() {
 
     $("serverStat").textContent = "ONLINE";
     $("aiStat").textContent = data.openAI ? "READY" : "NOT SET";
-    $("voiceStat").textContent = data.voiceConfigured ? "READY" : "NOT SET";
+    $("voiceStat").textContent =
+      data.voiceConfigured ? "READY" : "NOT SET";
 
-    $("welcomeStatus").textContent =
-      "SYSTEM CONNECTED · " + new Date().toLocaleDateString();
+    $("welcomeStatus").textContent = schoolMode
+      ? "SCHOOL MODE ACTIVE · READY TO LEARN"
+      : "SYSTEM CONNECTED · " + new Date().toLocaleDateString();
 
   } catch {
     statusText.textContent = "● SERVER OFFLINE";
@@ -737,7 +862,12 @@ async function sendMessage(message) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, history: history.slice(-10) })
+      body: JSON.stringify({
+        message: schoolMode
+          ? "[SCHOOL MODE] Be a helpful educational tutor. Explain concepts clearly, show steps for educational problems, encourage understanding, and help the student learn. Do not simply complete graded work without explanation. User question: " + message
+          : message,
+        history: history.slice(-10)
+      })
     });
 
     const data = await response.json();
@@ -855,13 +985,19 @@ $("micButton").addEventListener("click", () => {
     input.focus();
   };
 
-  recognition.onerror = () => toast("Microphone permission or input error.");
+  recognition.onerror = () => {
+    toast("Microphone permission or input error.");
+  };
 
   recognition.onend = () => {
     $("micButton").textContent = "🎤 Voice Input";
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch {
+    toast("Could not start voice input.");
+  }
 });
 
 $("clearButton").addEventListener("click", () => {
@@ -882,12 +1018,15 @@ function showPage(pageId) {
 
   $(pageId).classList.add("active");
 
-  document.querySelectorAll(".nav-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === pageId);
+  document.querySelectorAll(".nav-button[data-page]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageId
+    );
   });
 }
 
-document.querySelectorAll(".nav-button").forEach(button => {
+document.querySelectorAll(".nav-button[data-page]").forEach(button => {
   button.addEventListener("click", () => showPage(button.dataset.page));
 });
 
@@ -1009,6 +1148,7 @@ $("themeButton").addEventListener("click", () => {
 // SETTINGS
 $("testConnection").addEventListener("click", async () => {
   await checkServer();
+
   toast(statusText.textContent.includes("ONLINE")
     ? "Server connection successful."
     : "Could not connect to server.");
@@ -1086,9 +1226,11 @@ $("focusButton").addEventListener("click", () => {
   }, 1000);
 });
 
+// STARTUP
 restoreHistory();
 renderNotes();
 renderTasks();
+updateSchoolMode();
 checkServer();
 
 setInterval(checkServer, 60000);
